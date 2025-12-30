@@ -246,10 +246,14 @@ async function loadSinglePDF(file) {
     // 渲染每一页的缩略图（高分辨率）
     for (let i = 1; i <= pdfDoc.numPages; i++) {
         const page = await pdfDoc.getPage(i);
+        const viewport = page.getViewport({ scale: 1 });
+        const isLandscape = viewport.width > viewport.height;
+
         const imageData = await renderPageToImageData(page, 1200);  // 提高分辨率到1200px
         material.pages.push({
             pageNum: i,
             imageData: imageData,
+            isLandscape: isLandscape,
         });
     }
 
@@ -330,7 +334,7 @@ function createMaterialCard(material) {
 
 function createThumbnail(material, page, index) {
     const thumbnail = document.createElement('div');
-    thumbnail.className = 'thumbnail';
+    thumbnail.className = `thumbnail ${page.isLandscape ? 'landscape' : ''}`;
     thumbnail.dataset.materialId = material.id;
     thumbnail.dataset.pageNum = page.pageNum;
     thumbnail.draggable = true;
@@ -400,7 +404,10 @@ function addPageToOutput(material, page, insertAt = -1) {
         materialId: material.id,
         materialName: material.name,
         pageNum: page.pageNum,
+        materialName: material.name,
+        pageNum: page.pageNum,
         imageData: page.imageData,
+        isLandscape: page.isLandscape,
     };
 
     if (insertAt >= 0 && insertAt < state.outputPages.length) {
@@ -420,8 +427,11 @@ function addAllPagesToOutput(material) {
             materialId: material.id,
             materialName: material.name,
             pageNum: page.pageNum,
-            imageData: page.imageData,
-        };
+        materialName: material.name,
+        pageNum: page.pageNum,
+        imageData: page.imageData,
+        isLandscape: page.isLandscape,
+    };
         state.outputPages.push(outputPage);
     });
 
@@ -485,7 +495,7 @@ function createOutputPage(page, index) {
     wrapper.appendChild(insertIndicator);
 
     const pageEl = document.createElement('div');
-    pageEl.className = 'output-page';
+    pageEl.className = `output-page ${page.isLandscape ? 'landscape' : ''}`;
     pageEl.dataset.pageId = page.id;
     pageEl.dataset.index = index;
     pageEl.draggable = true;

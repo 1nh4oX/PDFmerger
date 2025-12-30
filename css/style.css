@@ -154,6 +154,22 @@ body {
     letter-spacing: -0.02em;
 }
 
+.repo-watermark {
+    margin-left: 12px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+    align-self: flex-end;
+    /* Align with bottom of text */
+    margin-bottom: 4px;
+}
+
+.repo-watermark:hover {
+    color: var(--text-secondary);
+    text-decoration: underline;
+}
+
 .header-actions {
     display: flex;
     gap: 12px;
@@ -273,11 +289,13 @@ body {
     width: 16px;
     height: 16px;
     border-radius: 4px;
-    background: var(--text-secondary);
+    background: #3b82f6;
+    /* Blue for Material Library */
 }
 
 .panel-icon.output .shape {
-    background: var(--success);
+    background: #10b981;
+    /* Green for Preview */
 }
 
 .panel-hint {
@@ -287,14 +305,14 @@ body {
 
 /* ===== 面板内容区 ===== */
 .panel-content {
-    flex: 1;
-    overflow-y: hidden;
-    /* Disable outer scroll */
+    flex: 1 1 0;
+    overflow: hidden;
+    /* Force inner scroll */
     padding: 20px;
     display: flex;
     flex-direction: column;
     min-height: 0;
-    /* Important for flex child scroll */
+    /* Critical for flex scrolling */
 }
 
 .panel-footer {
@@ -314,11 +332,12 @@ body {
     flex-direction: column;
     transition: all var(--transition-normal);
     background: transparent;
-    flex: 1;
+    flex: 1 1 0;
     min-height: 0;
-    /* Allow shrinking */
-    overflow: hidden;
-    /* Clip content to border */
+    /* Critical for flex scrolling */
+    overflow-y: auto;
+    /* Enable scrolling on drop-zone itself */
+    overflow-x: hidden;
 }
 
 .drop-zone.drag-over {
@@ -326,17 +345,13 @@ body {
     background: var(--accent-subtle);
 }
 
-/* 虚线框内的材料列表 (Scrollable) */
+/* 虚线框内的材料列表 */
 .drop-zone .materials-list {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    flex: 1;
-    overflow-y: auto;
-    /* Scroll inside here */
-    padding-right: 4px;
-    /* Space for scrollbar */
-    min-height: 0;
+    flex-shrink: 0;
+    /* Don't shrink, let parent scroll */
 }
 
 /* Custom Scrollbar for Materials List */
@@ -360,11 +375,12 @@ body {
     align-items: center;
     gap: 12px;
     padding: 16px 0 0 0;
-    margin-top: auto;
+    margin-top: 0;
     background: var(--bg-card);
-    /* Ensure legibility if overlaping */
     flex-shrink: 0;
     /* Keep footer fixed size */
+    border-top: 1px solid var(--border-color);
+    /* Always show separator line */
 }
 
 /* ... */
@@ -390,7 +406,7 @@ body {
     flex-direction: row;
     justify-content: center;
     padding: 16px 0 0 0;
-    border-top: 1px solid var(--border-color);
+    /* border-top already set above */
 }
 
 .drop-zone .materials-list:not(:empty)~.drop-zone-footer .drop-icon {
@@ -527,6 +543,21 @@ body {
     flex-wrap: wrap;
     gap: 10px;
     padding: 14px;
+    max-height: 300px;
+    /* Limit height to enable scroll */
+    min-height: 0;
+    /* Remove min-height constraint */
+    overflow-y: auto;
+    /* Scroll if too many pages */
+}
+
+.material-thumbnails::-webkit-scrollbar {
+    width: 4px;
+}
+
+.material-thumbnails::-webkit-scrollbar-thumb {
+    background: var(--border-hover);
+    border-radius: 2px;
 }
 
 /* ===== 缩略图 ===== */
@@ -540,6 +571,11 @@ body {
     overflow: hidden;
     cursor: pointer;
     transition: all var(--transition-fast);
+}
+
+.thumbnail.landscape {
+    width: 130px;
+    height: 100px;
 }
 
 .thumbnail:hover {
@@ -636,10 +672,24 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
-    min-height: 200px;
+    min-height: 0;
+    /* Changed from fixed min-height to allow flex shrinking */
     align-content: flex-start;
     padding: 4px;
     position: relative;
+    overflow-y: auto;
+    /* Enable scrolling */
+    flex: 1;
+    width: 100%;
+}
+
+.output-pages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.output-pages::-webkit-scrollbar-thumb {
+    background: var(--border-hover);
+    border-radius: 3px;
 }
 
 /* 滚动预览模式 */
@@ -658,6 +708,10 @@ body {
 .output-pages.scroll-mode .output-page {
     width: 100%;
     height: auto;
+    aspect-ratio: 4/3;
+}
+
+.output-pages.scroll-mode .output-page:not(.landscape) {
     aspect-ratio: 3/4;
 }
 
@@ -719,6 +773,13 @@ body {
     transition: all var(--transition-fast);
 }
 
+.output-page.landscape {
+    width: 200px;
+    /* Increased width for landscape to show more detail */
+    height: 150px;
+    aspect-ratio: 4/3;
+}
+
 .output-page:hover {
     border-color: var(--border-hover);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -733,7 +794,10 @@ body {
 .output-page img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    /* Ensure full page is visible */
+    background: #2a2a2a;
+    /* Dark background for letterboxing */
     pointer-events: none;
 }
 
