@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDFmerger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <!-- iOS风格 PDF Logo -->
+                <div class="pdf-logo">
+                    <div class="pdf-logo-page"></div>
+                    <div class="pdf-logo-page"></div>
+                    <div class="pdf-logo-page">
+                        <span class="pdf-logo-text">PDF</span>
+                    </div>
+                </div>
+                <h1>PDFmerger</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="clearAllBtn">
+                    <span class="btn-icon">
+                        <span class="delete-icon"></span>
+                    </span>
+                    清空全部
+                </button>
+                <button class="btn btn-primary" id="exportBtn" disabled>
+                    导出成品 PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Materials Panel (Left) -->
+            <section class="panel materials-panel">
+                <div class="panel-header">
+                    <h2>
+                        <span class="panel-icon"><span class="shape"></span></span>
+                        素材库
+                    </h2>
+                    <span class="panel-hint">拖拽文件到此处 或 点击添加</span>
+                </div>
+                <div class="panel-content" id="materialsArea">
+                    <div class="drop-zone" id="dropZone">
+                        <!-- 已加载的材料列表（在虚线框内） -->
+                        <div class="materials-list" id="materialsList"></div>
+                        <!-- 底部添加区域 -->
+                        <div class="drop-zone-footer">
+                            <div class="drop-icon">
+                                <div class="arrow"></div>
+                                <div class="base"></div>
+                            </div>
+                            <p class="drop-text">拖拽 PDF 文件到这里</p>
+                            <label class="btn btn-outline" for="fileInput">
+                                选择文件
+                            </label>
+                            <input type="file" id="fileInput" accept=".pdf" multiple hidden>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output Panel (Right) -->
+            <section class="panel output-panel">
+                <div class="panel-header">
+                    <h2>
+                        <span class="panel-icon output"><span class="shape"></span></span>
+                        成品预览
+                        <span class="quality-hint" title="导出是无损，为了流畅预览分辨率将降低"> (导出为无损画质)</span>
+                    </h2>
+                    <div class="panel-header-right">
+                        <div class="view-mode-toggle">
+                            <button class="mode-btn active" data-mode="grid" title="网格视图">⊞</button>
+                            <button class="mode-btn" data-mode="scroll" title="滚动预览">☰</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="output-pages" id="outputPages">
+                        <div class="empty-state" id="emptyState">
+                            <div class="empty-icon">
+                                <div class="box"></div>
+                                <div class="lid"></div>
+                            </div>
+                            <p>暂无页面</p>
+                            <p class="empty-hint">双击左侧页面添加，或拖拽到此处</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <div class="page-count">
+                        <span id="pageCount">0</span> 页
+                    </div>
+                    <div class="delete-zone" id="deleteZone">
+                        <span class="delete-icon"></span>
+                        <span>拖到此处删除</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Page Preview Modal -->
+    <div class="page-modal" id="pageModal">
+        <button class="modal-close" id="modalClose">×</button>
+        <div class="modal-content">
+            <img class="modal-image" id="modalImage" alt="页面预览">
+            <div class="modal-info" id="modalInfo"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText">正在处理...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/libs/pdf-lib.min.js"></script>
+    <script src="js/libs/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/libs/pdf.worker.min.js';
+    </script>
+    <script src="js/app.js"></script>
+    <div class="watermark">Mono</div>
+</body>
+
+</html>
